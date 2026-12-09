@@ -312,7 +312,7 @@
 *Posted December 9, 2026*
 
 :::images
-![Rainbow veggies](assets/rainbow-veg.png)
+![Rainbow veggies](assets/veg-rainbow.png)
 :::
 
 ## Introduction
@@ -335,7 +335,7 @@ What if I made everything like a sticker based collage, where daily food snaps c
 
 ## Moodboard
 :::images
-![Moodboard](Moodboard.png)
+![Moodboard](assets/Moodboard.png)
 :::
 
 
@@ -347,13 +347,13 @@ Here's my approach:
 4. If possible, add a bonus for eating seasonally. (Assume all users are in California so we don't have to worry about user-location for now.)
 
 
-##Planning
+## Planning
 I started by actually running through different use-cases for the app. In the initial version, I felt it would be too limiting if the user could only scan raw ingredients. I wanted the mobile app to scan my breakfast mush bowl (oatmeal, raisins, banana, wallnut) and be able to read in the colors and associated nutrients with those colors. I figured this could be a great catch-all for the produce it couldn't recognize, but it also manifests the heart of the project - which is all color based. 
 
 Here's my flow-chart with different use-cases as the entry point that I used to outline the app functionality. 
 
 :::images
-[Eat the rainbow use cases & functionality trade offs] Eat-the-rainbow-flow-chart.png
+![Eat the rainbow use cases & functionality trade offs](assets/Eat-the-rainbow-flow-chart.png)
 :::
 
 Why both recognition scripts (color and produce) and not just choose one? 
@@ -418,7 +418,7 @@ Basically he said building a color recognition script on p5.js was super easy, c
 
 The rest of this post is around getting my first prototype running with the produce recogntition and nutrients labeling.
 
-##Training the produce recogntition model
+## Training the produce recogntition model
 
 Setting up my produce recognition script 
 
@@ -457,7 +457,7 @@ The model was trained on 12 produce:
 ![Produce Identifier model](assets/produce-id-training-fail.png)
 :::
 
-##Increasing the produce recogntition confidence levels
+## Increasing the produce recogntition confidence levels
 
 After I had my model working somewhat well, I integrated it with a p5.js prototype. This allowed me to start messing around with the confidence levels for each vegetible, which I adjusted to be super high (>95%). I then added some helper text and a capture button.
 
