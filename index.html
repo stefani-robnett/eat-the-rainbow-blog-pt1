@@ -329,11 +329,15 @@ https://www.youtube.com/watch?v=GVRDGQhoEYQ.
 
 The idea is pretty simple. Certain colors are associated with diffrent nutrients that actually give the produce that color. (You can check out the color / nutrients associations here: https://www.harvardhealth.org/blog/phytonutrients-paint-your-plate-with-the-colors-of-the-rainbow-2019042516501.) While its not as precise a method as actually tracking micro's, the genius in the concept is that it's really simple - all I have to remember to be healthy is to try to eat as many colors as possible. For someone like me who doesn't want to be diet obsessed but would rather develop a food & body intuition over time, little rules of thumb like this that are easy to learn and remember (and are also scientifically backed) are golden. 
 
-I also thought to myself, wouldn't that be a fun app from an aesthetic/ branding perspective? I am so tired of building minimalistic, modern apps with limited color ranges that I kind of wanted to run in the opposite direction for this one. 
+I also thought to myself, wouldn't that be a fun app from an aesthetic/ branding perspective? I am so tired of building minimalistic, modern apps with limited color ranges that I kind of wanted to run in the opposite direction for this one. I wanted the aesthetic to be bitmap neon kitty meets adventure time meets science. Like, if this could be bright, fun and poppy so that kids would find it engaging, but packed with knowledge so adults would find it interesting, why not go full maximalist on this? 
 
+What if I made everything like a sticker based collage, where daily food snaps could convert to stickers, that then get arranged in a fun collage with a collection of your food snaps for the day? 
+
+## Moodboard
 :::images
-![Iteration 1](assets/harmonic-ellipses-browser.png)
+![Moodboard](Moodboard.png)
 :::
+
 
 Here's my approach: 
 
@@ -352,34 +356,138 @@ Here's my flow-chart with different use-cases as the entry point that I used to 
 [Eat the rainbow use cases & functionality trade offs] Eat-the-rainbow-flow-chart.png
 :::
 
-That being said, I wrestled quite a bit 
+Why both recognition scripts (color and produce) and not just choose one? 
 
+Here are the pro’s and cons for each recognition model: 
 
+**Computer Vision** 
 
+Pro’s 
 
+- Get better data on produce specific information like:
+    - Seasonality and locality.
+    - Nutrients variance based on species rather than color.
+- Be able to serve up that information to recipes.
 
-From that tutorial I got to this composition, with a sun moving vertically, and a small ellipse for the moon moving in a circular pattern. 
+Cons
 
-##Iteration 1
+- May not be accurate between foods with similar appearances - zuchini vs. cucumber. pumpkin vs. persimmon, etc.
+- Would have to train with a lot of produce to have it capture enough produce to be practical for daily use.
+- Can’t capture nutrients on a plate with high enough confidence to be useful in certain situations.
+    - I eat a lot of mush (yogurt bowls with granola and banana) - that level of fidelity is unrealistic with a computer vision model.
+
+**Color recognition**
+
+Pro’s 
+
+- Get some better data on nutrients for a yellow vs. green zuchini (they do differ).
+- Fast
+- Easy to hook up
+- Memorable associations, good brand appeal.
+
+Cons
+
+- Nutrients property variance based on species rather than color.
+- Doesn’t satisfy the prototype requirements for class assignment because it’s not computer vision.
+
+Given the pro’s and cons, I actually think coupling the computer vision based recognition script with the color recognition script will produce the best experience for the user both in terns of quality of readout information, and the most delightful flow. 
+
+Therefore, I think the scan will in this flow: 
+
+1. Start: scan your produce or plate - run through 2 processing models to map food to food meta-data: 
+    1. Run through color recognition model. 
+        1. Return: colors, nutrients
+    2. Then, run through Computer vision model trained on recognizing produce. 
+        1. IF high confidence recognition, Return: [produce name, produce nutrients, seasonal}
+        2. IF low confidence, Return: [null]
+2. View a scan summary card.
+3. Log your scan.  
+    1. Record timestamp, location. 
+
+Why start with color recognition? 
+
+1. Well, I know the colors will get picked up because I’ve already found functioning source code, and I always want the user to have a useful return. 
+2. Eat the rainbow has brand appeal. 
+3. Color and nutrient output will distract the user on a screen while the computer vision is processing and create a more delightful flow.
+
+That being said, I wrestled quite a bit with scoping the project down. My professor, Maxim Safioulline (otherwise known as ConnectedCat... check out his work here https://connectedcatmedia.com/), wanted me to scope it all the way down and focus on just pulling produce recognition and nutrients or maybe seasonality. We went back and forth quite a bit, because while he was right that increasing the scope didn't seem practical in the 2 week timeline to include mush-plate and color recogntition, I felt loosing the color would loose the story for the app brand, and therefor all the aesthetics and the appeal. 
+
+(And let me be real - I'm doing it for the brand story more than anything else.) 
+
+Basically he said building a color recognition script on p5.js was super easy, code you could basically just copy paste. The challenge was more working with computer vision models and making something usable. I decided to compromise. I'd start by getting technical functionality and flow in place with a computer vision produce recogntition script, then move into building up the story, the aesthetic, and then integrate the color recogntition functionality and gamification. 
+
+The rest of this post is around getting my first prototype running with the produce recogntition and nutrients labeling.
+
+##Training the produce recogntition model
+
+Setting up my produce recognition script 
+
+I used an object recognition starter script that we worked on in class as a starting point. I then changed the video input and output specs  so that it would fit my phone’s resolution, and tested running the script on my iphone out of the p5.js browser. (It worked great.)
+
+**I then trained my first iteration of my produce recognition model on teachable machines using my laptop camera.** 
+
+The model was trained on 12 produce: 
+
+1. Mandarin
+2. Orange
+3. Granny Smith Apple
+4. Banana
+5. Garlic bulb
+6. Lime
+7. Broccolini
+8. Bok Choi
+9. Lettuce
+10. Onion
+11. Tomato
+12. Orange baby carrot
+
+**On the model preview I noticed a few things:** 
+
+1. Fail - Oranges and mandarin get confused, with mandarin reigning supreme and oranges rarely recognized.
+    1. This may be a limitation of the model that I will need to control around so the user doesn’t see the wrong produce. It may be that for any orange spherical fruit, I just default to color recognition or train the model on “citrus family”. I think the decision really depends on the abstraction of the nutrients data and its usefulness to the user. So for example, if from “citrus family” you can derive a clear nutrients pattern without too much variation, then it should be good enough. 
+    2. I won’t however be able to spoon up if the citrus is local or not, because my guess is sourcing mandarins are very different than sourcing oranges, where mandarins are local and oranges are not. 
+2. Success - Green vegetables did quite well actually, and it was easily able to distinguish between Bok Choi, broccolini, and lettuce. 
+3. Fail  - It would often mistake me (as in my person) as a garlic bulb. (I think this is because I wore by fluffy fringed sweater. Now I think I will have to call it my garlic bulb sweater.)
+    1. Will I be able to tease out the confidence level on the objects to hide recognition if my sweater is on?
+    
+- Note on quality training data on mobile vs. desktop camera: I am a bit concerned that training the model using my laptop camera will produce bad results when I’m trying to actually use the app with my iphone camera. If this is a problem when I run it on my camera, I can retrain the model by capturing images on my iphone and then sending them to googledrive and then to teachable machines as a fall-back.
 
 :::images
-![Iteration 1](assets/harmonic-ellipses-browser.png)
+![Produce Identifier model](assets/model-training-fail2.png)
+![Produce Identifier model](assets/produce-id-training-fail.png)
 :::
 
-Both motion patterns were tracking the mouseY position. I didn't want to change that, but I did want to change the rotation of the moon to take place based on the time function. 
+##Increasing the produce recogntition confidence levels
 
-## Iteration 2/3/4
+After I had my model working somewhat well, I integrated it with a p5.js prototype. This allowed me to start messing around with the confidence levels for each vegetible, which I adjusted to be super high (>95%). I then added some helper text and a capture button.
+
+:::images
+![Produce Identifier prototype 1 success with a carrot](assets/model-training-success.png)
+:::
+
+## Creating object cut outs for future sticker creation
+
+Next I added an object cut out layer so I could then use the cut out image of the produce to create log cards, stickers and collages later. At this point I started going back and forth with Claude, asking first how it would perform the task, and then guiding next steps one feature at a time. 
+
+I also figured, theoretically once an object is cut out from the background, it should help the computer vision algorithm to identify the produce with higher confidence than without the backgrounds cut out. The result of that experiment was a fail, as you can see from the next screenshot in which it identified me as a purple onion. I decided to move the cutout script to after the produce is idenitified, so that it would not be messed with. 
+
+:::images
+![Image cutout produce id experiment fail](assets/produce-id-fail1.png)
+:::
+
+
+## Adding nutrients associated for each produce
+
+I collected all of the micro-nutrients with significantly high levels in each produce that my script could recognize, and logged any associated health benefits for each nutrients in a couple of csv's. I initially tried a few failed iterations of scripts for reading in the data into a table on my screen, but for some reason it would break. Finally swtiching the csv's out to jsons did the trick and I got my first successful nutrient readout. 
 
 :::images
 
-![Iteration 3](assets/harmonic-ellipses-browser2.png)
+![Granny smith apple nutrient readout](assets/produce-nutrient-id-success.png)
 :::
 
-:::images
-![Iteration 3](assets/harmonic-ellipses-browser3.png)
-![Iteration 4](assets/harmonic-ellipses-browser4.png)
-:::
+This is where I stopped for the day. In my next post, I'll continue the journey to see if we can get the vision to come to life. Otherwise, we will have to pretify and create a better user flow for a boring produce-nutrient readout tool. 
 
+TBC.
 
 
 </script>
