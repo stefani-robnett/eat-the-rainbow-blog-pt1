@@ -307,19 +307,23 @@
      ============================================================ -->
 <script type="text/markdown" id="markdown">
 
-# Building "Eat the Rainbow" Pt. 1
+# Building "Eat the Rainbow"
 
 *Posted December 9, 2026*
-
-:::images
-![Rainbow veggies](assets/veg-rainbow.png)
-:::
 
 ## Introduction
 
 For our creative prototyping 1 class, we started to dive into creating an interactive system (a game, a story, a performance, etc) that relies on the recognition and tracking of the real-world objects by a machine learning system (ML5js). 
 
-I had a bunch of ideas, but the one that stuck was a diet app that is designed to encourage people to eat their micro-nutrients from produce. 
+I had a bunch of ideas, but the one that stuck was a diet app that is designed to encourage people to eat their micro-nutrients from produce, but to do so in a way that actually helps people learn intuitively rather than forcing people to log all their food all the time to get the value out of the app. 
+
+(Below is a functional prototype. I recommend you open the link on mobile to the the best functionality.)
+
+:::embed tall
+<iframe src="https://stefani-robnett.github.io/Eat-the-rainbow-prototype/" title="Eat the Rainbow prototype" allow="camera; microphone; fullscreen" allowfullscreen></iframe>
+:::
+
+## Inspiration
 
 The concept is as follows: Every day you try to "eat the rainbow," meaning, you try to get one thing in your diet from every color. I heard this concept initially from a hormone regulation and women's health expert interviewed on Huberman lab.
 
@@ -329,25 +333,33 @@ https://www.youtube.com/watch?v=GVRDGQhoEYQ.
 
 The idea is pretty simple. Certain colors are associated with diffrent nutrients that actually give the produce that color. (You can check out the color / nutrients associations here: https://www.harvardhealth.org/blog/phytonutrients-paint-your-plate-with-the-colors-of-the-rainbow-2019042516501.) While its not as precise a method as actually tracking micro's, the genius in the concept is that it's really simple - all I have to remember to be healthy is to try to eat as many colors as possible. For someone like me who doesn't want to be diet obsessed but would rather develop a food & body intuition over time, little rules of thumb like this that are easy to learn and remember (and are also scientifically backed) are golden. 
 
-I also thought to myself, wouldn't that be a fun app from an aesthetic/ branding perspective? I am so tired of building minimalistic, modern apps with limited color ranges that I kind of wanted to run in the opposite direction for this one. I wanted the aesthetic to be bitmap neon kitty meets adventure time meets science. Like, if this could be bright, fun and poppy so that kids would find it engaging, but packed with knowledge so adults would find it interesting, why not go full maximalist on this? 
+I also thought to myself, wouldn't that be a fun app from an aesthetic/ branding perspective? 
 
-What if I made everything like a sticker based collage, where daily food snaps could convert to stickers, that then get arranged in a fun collage with a collection of your food snaps for the day? 
+I wanted the aesthetic to be bitmap neon kitty meets adventure time meets science. Like, if this could be bright, fun and poppy so that kids would find it engaging, but packed with knowledge so adults would find it interesting, why not go full maximalism?  
 
 ## Moodboard
 :::images
 ![Moodboard](assets/Moodboard.png)
 :::
 
+## Branding & Aesthetics. 
 
-Here's my approach: 
+In keeping with the “Eat the Rainbow” concept, threw some ideas at my friend who is a branding expert for deep tech companies over at Bunsen Studio. https://www.bunsenstudio.com/. We agreed that the bright colors and weird combinations of food stickers, nutrient labels, and funky background pictures would translate well for all ages. As an educational tool for kids, it had enough colors to keep them stimulated, but he said adults too would find appeal in the brand if you could bring all the elements together right. 
+
+He recommended that I take a look at https://meals.clothing/ → a clothing label based out of LA that bases their clothing brand on food. Its all high-quality workwear, with dyes pulled from locally sourced food ingredients. The brand illustrates the mixture of sourcing, baked into the clothes themselves. The elements are these bright colors and patterns, with super hyper poppy text effects super-imposed. My boyfriend said it reminded him of a skate brand. 
+
+I loved it. It gave me the freedom to mess around with fun landscape pictures for the background of my app, and stick food stickers all over them, with rainbow elements and color pop elements. I even used some of the graphic patterns to draw inspiration for my nutrients squares that surface in the image scan summary screen. 
+
+Meals.clothing gave me the aesthetic freedom to push this healthtech app out to the further limits. What if I made everything like a sticker based collage, where daily food snaps could convert to stickers, that then get arranged in a fun collage with a collection of your food snaps for the day? 
+
+## Approach
 
 1. Eat the rainbow is the brand and the story that grounds the functionality. 
 2. Encourage daily active usage and habit building. Use gamification features like a daily streak and tally as separate reward systems with a cute visual feedback UX/UI that makes the user feel rewarded for entering a scan.
 3. Don't get lost in the micro-nutrients sauce! You can add micronutrient data to help educate users, but it shouldn't be the entire story. Always try to pull it back to the daily rainbow checklist. 
 4. If possible, add a bonus for eating seasonally. (Assume all users are in California so we don't have to worry about user-location for now.)
 
-
-## Planning
+## Techincal Planning
 I started by actually running through different use-cases for the app. In the initial version, I felt it would be too limiting if the user could only scan raw ingredients. I wanted the mobile app to scan my breakfast mush bowl (oatmeal, raisins, banana, wallnut) and be able to read in the colors and associated nutrients with those colors. I figured this could be a great catch-all for the produce it couldn't recognize, but it also manifests the heart of the project - which is all color based. 
 
 Here's my flow-chart with different use-cases as the entry point that I used to outline the app functionality. 
@@ -469,26 +481,64 @@ After I had my model working somewhat well, I integrated it with a p5.js prototy
 
 Next I added an object cut out layer so I could then use the cut out image of the produce to create log cards, stickers and collages later. At this point I started going back and forth with Claude, asking first how it would perform the task, and then guiding next steps one feature at a time. 
 
-I also figured, theoretically once an object is cut out from the background, it should help the computer vision algorithm to identify the produce with higher confidence than without the backgrounds cut out. The result of that experiment was a fail, as you can see from the next screenshot in which it identified me as a purple onion. I decided to move the cutout script to after the produce is idenitified, so that it would not be messed with. 
+I also figured, theoretically once an object is cut out from the background, it should help the computer vision algorithm to identify the produce with higher confidence than without the backgrounds cut out. 
+
+The result of that experiment was a fail, as you can see from the next screenshot in which it identified me as a purple onion. I decided to move the cutout script to after the produce is idenitified, so that it would not be messed with. Then I created a scan confirmation screen with the food label. 
+
+I used this technique in a previous project - while the ai algorithm takes its time producing high quality results, you can delight the user with fun experiencial fillers that help take them along the journey. It serves 2 functions, first it abstracts time, either by artificially extending it or by distracting the user from thinking about time spent, and second, it entertains. 
 
 :::images
 ![Image cutout produce id experiment fail](assets/produce-id-fail1.png)
 :::
-
 
 ## Adding nutrients associated for each produce
 
 I collected all of the micro-nutrients with significantly high levels in each produce that my script could recognize, and logged any associated health benefits for each nutrients in a couple of csv's. I initially tried a few failed iterations of scripts for reading in the data into a table on my screen, but for some reason it would break. Finally swtiching the csv's out to jsons did the trick and I got my first successful nutrient readout. 
 
 :::images
-
 ![Granny smith apple nutrient readout](assets/produce-nutrient-id-success.png)
 :::
 
 This is where I stopped for the day. In my next post, I'll continue the journey to see if we can get the vision to come to life. Otherwise, we will have to pretify and create a better user flow for a boring produce-nutrient readout tool. 
 
-TBC.
+## Blog post pt 2
+-----------------------------------------------------
 
+Last time I left, I had plugged in a pretty basic produce recognition model, and had an idea for branding, but hadn’t implemented most of the user flow aside from the camera / image recognition portion. 
+
+I wanted to make an MVP based on the existing computer vision model I had, just to make sure I had something high fidelity and presentable to class. So my next task was to complete the user-flow and build out the high-fidelity prototype. 
+
+## Building the core user-flow
+
+Once I had a starting point for high fidelity screens in Figma, I fed the flow into claude code and instructed claude to make me the full user-flow, from the point of capturing the image, to recognizing the food, to pulling the colors, summarizing the nutrients, then adding a color checklist screen for your daily logs. 
+
+:::images
+![MVP userflow](assets/MVP-styling2.png)
+:::
+
+When I got that flow to a good place, I added a streak counter component for anytime the user finished a day of eating the full rainbow.
+
+I was initially worried I wouldn’t be able to combine my color recognition concept with the food recognition concept, but the key was to encode foods that were already recognizable with my teachable-machine algorithm with the main colors. Claude filled in the gaps for me and presumed that garlic was white, banana was yellow, etc., adding those to the produce json's. 
+
+My demo looked great already. But I wanted to get more teachable-machine refinement done. 
+
+## Wrestling with teachable machines food recognition script and failing
+
+I really wanted to update my teachable machines script to recognize more foods, and see if I could have it recognize multiple foods on the plate. I figured, if I couldn’t get nice quality readouts with multiple labels by fiddling with the confidence thresholds, I could just train the model to recognize “plate of food” or “bowl of mush.” Once the plate or bowl was recognized, an automatic color extractor that doesn't use ML would be triggered to pull the plates colors. 
+
+Quickly I started running into issues… I started by training a new model, attempting to add over 1k images per class to a new model for 20+ food classes. These included “bowl of mush” and “plate of food” as separate food classes. For every food class, I took an iphone video, then ran it through claude to extract the images and dumped them into separate files. I then uploaded the files into teachable machines. 
+
+The model took about 1hr to train. But sadly, once it was done, teachable machines freaked out at the massive memory spends (or something) and kept glitching. I couldn’t download my model, I couldn’t save it to drive (all my images were wiped and my model lost its training data.) IT WAS AWEFUL. 
+
+I ditched the model updates to work with what I already had, and moved onto Plan B. The idea was to increase the confidence threshold on labels, so that if there were too many objects in the screen or on a plate, the user could still capture a picture, cut out the plate, and then manually input the colors on their plate to tick them off the rainbow tracker. 
+
+This actually ended up working pretty well - so much so that I realized it would be super useful to allow users to manually add colors to any log, even those with a clear recognition output. 
+
+The result is actually a somewhat usable diet tracking app, that in my opinion is much more fun than any macro or micro nutrient tracker out there. 
+
+Dogfooding also taught me a dietary recipe that gets me through my rainbow streak every day! 
+
+In the morning, I have a greek yogurt granola bowl with blueberries (crossing off brown, white, and blue). At lunch, I have a protein plate with chicken, sweet potato, kimchi, and bok choy or brocolini (green, orange, red). I have a banana for a snack (yellow). Then at night, I make sure to have something with a purple onion, beets, or red cabage. 
 
 </script>
 
